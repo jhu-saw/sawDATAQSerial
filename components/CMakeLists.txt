@@ -9,92 +9,54 @@
 #
 # --- end cisst license ---
 
-project (sawDATAQSerial)
+cmake_minimum_required (VERSION 3.16)
+project (sawDATAQSerial VERSION 1.0.0)
 
-cmake_minimum_required (VERSION 2.8)
+find_package (cisst 1.5 REQUIRED COMPONENTS
+  cisstCommon
+  cisstOSAbstraction
+  cisstMultiTask
+  cisstParameterTypes)
 
-# Core libraries
-set (REQUIRED_CISST_LIBRARIES cisstCommon
-                              cisstVector
-                              cisstNumerical
-                              cisstOSAbstraction
-                              cisstMultiTask
-                              cisstParameterTypes)
+cisst_set_output_path ()
+if (NOT LIBRARY_OUTPUT_PATH)
+  set (LIBRARY_OUTPUT_PATH "${sawDATAQSerial_BINARY_DIR}/lib")
+endif ()
 
-find_package (cisst 1.0.8 COMPONENTS ${REQUIRED_CISST_LIBRARIES})
+set (sawDATAQSerial_INCLUDE_DIR "${sawDATAQSerial_SOURCE_DIR}/include"
+                                "${sawDATAQSerial_BINARY_DIR}/include")
+set (sawDATAQSerial_HEADER_DIR "${sawDATAQSerial_SOURCE_DIR}/include/sawDATAQSerial")
+set (sawDATAQSerial_LIBRARY_DIR "${LIBRARY_OUTPUT_PATH}")
+set (sawDATAQSerial_LIBRARIES sawDATAQSerial)
+if (CISST_HAS_QT)
+  list (APPEND sawDATAQSerial_LIBRARIES sawDATAQSerialQt)
+endif ()
 
-if (cisst_FOUND_AS_REQUIRED)
+cisst_add_config_files (sawDATAQSerial)
 
-  # load cisst configuration
-  include (${CISST_USE_FILE})
+add_library (sawDATAQSerial ${IS_SHARED}
+  code/mtsDATAQSerial.cpp
+  "${sawDATAQSerial_HEADER_DIR}/sawDATAQSerialExport.h"
+  "${sawDATAQSerial_HEADER_DIR}/mtsDATAQSerial.h"
+  "${sawDATAQSerial_BINARY_DIR}/include/sawDATAQSerial/sawDATAQSerialRevision.h")
+set_target_properties (sawDATAQSerial PROPERTIES
+  VERSION ${sawDATAQSerial_VERSION}
+  FOLDER "sawDATAQSerial")
 
-  # catkin/ROS paths
-  cisst_is_catkin_build (sawDATAQSerial_IS_CATKIN_BUILT)
-  if (sawDATAQSerial_IS_CATKIN_BUILT)
-    set (sawDATAQSerial_CONFIG_FILE_DIR "${CATKIN_DEVEL_PREFIX}/share/sawDATAQSerial/cmake")
-    set (LIBRARY_OUTPUT_PATH "${sawDATAQSerial_BINARY_DIR}/lib")
-  else ()
-    set (sawDATAQSerial_CONFIG_FILE_DIR "${sawDATAQSerial_BINARY_DIR}")
-  endif ()
+target_include_directories (sawDATAQSerial PUBLIC
+  $<BUILD_INTERFACE:${sawDATAQSerial_SOURCE_DIR}/include>
+  $<BUILD_INTERFACE:${sawDATAQSerial_BINARY_DIR}/include>
+  $<INSTALL_INTERFACE:include>)
+target_link_libraries (sawDATAQSerial PUBLIC ${cisst_LIBRARIES})
 
-  # create/configure file for find_package (sawDATAQSerial)
-  set (sawDATAQSerial_INCLUDE_DIR
-       "${sawDATAQSerial_SOURCE_DIR}/include"
-       "${sawDATAQSerial_BINARY_DIR}/include")
-  set (sawDATAQSerial_LIBRARY_DIR "${LIBRARY_OUTPUT_PATH}")
-  set (sawDATAQSerial_LIBRARIES sawDATAQSerial)
-
-  # Set the version number
-  set (sawDATAQSerial_VERSION_MAJOR "1")
-  set (sawDATAQSerial_VERSION_MINOR "0")
-  set (sawDATAQSerial_VERSION_PATCH "0")
-  set (sawDATAQSerial_VERSION "${sawDATAQSerial_VERSION_MAJOR}.${sawDATAQSerial_VERSION_MINOR}.${sawDATAQSerial_VERSION_PATCH}")
-
-  # Generate sawDATAQSerialRevision.h
-  configure_file ("${sawDATAQSerial_SOURCE_DIR}/code/sawDATAQSerialRevision.h.in"
-                  "${sawDATAQSerial_BINARY_DIR}/include/sawDATAQSerial/sawDATAQSerialRevision.h")
-
-  include_directories (${sawDATAQSerial_INCLUDE_DIR})
-  set (sawDATAQSerial_HEADER_DIR "${sawDATAQSerial_SOURCE_DIR}/include/sawDATAQSerial")
-  add_library (sawDATAQSerial
-               code/mtsDATAQSerial.cpp
-               ${sawDATAQSerial_HEADER_DIR}/sawDATAQSerialExport.h
-               ${sawDATAQSerial_HEADER_DIR}/mtsDATAQSerial.h
-               ${sawDATAQSerial_BINARY_DIR}/include/sawDATAQSerial/sawDATAQSerialRevision.h)
-
-  set_property (TARGET sawDATAQSerial PROPERTY FOLDER "sawDATAQSerial")
-  cisst_target_link_libraries (sawDATAQSerial ${REQUIRED_CISST_LIBRARIES})
-
-  # add Qt code
+if (CISST_HAS_QT)
   add_subdirectory (code/Qt)
-  set (sawDATAQSerial_LIBRARIES ${sawDATAQSerial_LIBRARIES} ${sawDATAQSerialQt_LIBRARIES})
+endif ()
 
-  set (sawDATAQSerial_CMAKE_CONFIG_FILE
-       "${sawDATAQSerial_CONFIG_FILE_DIR}/sawDATAQSerialConfig.cmake")
-
-  configure_file ("${CMAKE_CURRENT_SOURCE_DIR}/cmake/sawDATAQSerialConfig.cmake.in"
-                  "${sawDATAQSerial_CMAKE_CONFIG_FILE}"
-                  @ONLY)
-
-  cisst_add_config_version ("${sawDATAQSerial_CONFIG_FILE_DIR}/sawDATAQSerialConfigVersion.cmake"
-                            VERSION ${sawDATAQSerial_VERSION}
-                            DESTINATION "share/sawDATAQSerial"
-                            COMPONENT sawDATAQSerial)
-
-  # Install target for headers and library
-  install (DIRECTORY "${sawDATAQSerial_SOURCE_DIR}/include/sawDATAQSerial"
-                     "${sawDATAQSerial_BINARY_DIR}/include/sawDATAQSerial"
-           DESTINATION include
-           PATTERN .svn EXCLUDE)
-
-  install (TARGETS sawDATAQSerial
-           RUNTIME DESTINATION bin
-           LIBRARY DESTINATION lib
-           ARCHIVE DESTINATION lib)
-
-  install (FILES "${sawDATAQSerial_CMAKE_CONFIG_FILE}"
-           DESTINATION "share/sawDATAQSerial")
-
-else (cisst_FOUND_AS_REQUIRED)
-  message ("Information: code in ${CMAKE_CURRENT_SOURCE_DIR} will not be compiled, it requires ${REQUIRED_CISST_LIBRARIES}")
-endif (cisst_FOUND_AS_REQUIRED)
+install (DIRECTORY "${sawDATAQSerial_SOURCE_DIR}/include/sawDATAQSerial"
+                   "${sawDATAQSerial_BINARY_DIR}/include/sawDATAQSerial"
+  DESTINATION include)
+install (TARGETS sawDATAQSerial
+  RUNTIME DESTINATION bin
+  LIBRARY DESTINATION lib
+  ARCHIVE DESTINATION lib)

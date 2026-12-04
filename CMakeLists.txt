@@ -9,8 +9,7 @@
 #
 # --- end cisst license ---
 
+cmake_minimum_required (VERSION 3.16)
 project (sawDATAQSerialProject)
-
-cmake_minimum_required (VERSION 2.8)
 
 add_subdirectory (components)

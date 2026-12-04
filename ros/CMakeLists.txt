@@ -9,67 +9,27 @@
 #
 # --- end cisst license ---
 
-cmake_minimum_required (VERSION 2.8.3)
-
+cmake_minimum_required (VERSION 3.16)
 project (dataq_serial_ros)
 
-## find catkin macros and libraries
-## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
-## is used, also find other catkin packages
-find_package (catkin REQUIRED
-              COMPONENTS
-              cisst_ros_bridge
-              geometry_msgs
-              roscpp
-              std_msgs
-              roslib
-              )
+set (ROS1_depends cisst_ros_bridge geometry_msgs roscpp std_msgs roslib)
+find_package (catkin REQUIRED COMPONENTS ${ROS1_depends})
+catkin_package (CATKIN_DEPENDS ${ROS1_depends})
 
-# find cisst and make sure the required libraries have been compiled
-set (REQUIRED_CISST_LIBRARIES
-     cisstCommon
-     cisstCommonQt
-     cisstVector
-     cisstVectorQt
-     cisstOSAbstraction
-     cisstMultiTask
-     cisstMultiTaskQt
-     cisstParameterTypes
-     cisstQt)
+find_package (cisst 1.5 REQUIRED COMPONENTS cisstCommonQt cisstMultiTask)
+find_package (sawDATAQSerial 1.0 REQUIRED)
 
-find_package (cisst 1.0.8 REQUIRED ${REQUIRED_CISST_LIBRARIES})
+cisst_set_output_path ()
 
-if (cisst_FOUND_AS_REQUIRED)
+add_executable (dataq_serial_json src/dataq_serial_json.cpp)
+target_include_directories (dataq_serial_json PRIVATE
+  ${catkin_INCLUDE_DIRS}
+  ${sawDATAQSerial_INCLUDE_DIR})
+target_link_directories (dataq_serial_json PRIVATE ${sawDATAQSerial_LIBRARY_DIR})
+target_link_libraries (dataq_serial_json PRIVATE
+  ${sawDATAQSerial_LIBRARIES}
+  ${catkin_LIBRARIES}
+  ${cisst_LIBRARIES})
 
-  include (${CISST_USE_FILE})
-
-  # include_directories(include)
-  include_directories (${catkin_INCLUDE_DIRS})
-
-  file (MAKE_DIRECTORY "${CATKIN_DEVEL_PREFIX}/include")
-
-  catkin_package (INCLUDE_DIRS "${CATKIN_DEVEL_PREFIX}/include"
-                  CATKIN_DEPENDS cisst_ros_bridge geometry_msgs roscpp std_msgs
-                  DEPENDS ${REQUIRED_CISST_LIBRARIES})
-
-  # sawAtracsysFusionTrack has been compiled within cisst, we should find it automatically
-  find_package (sawDATAQSerial 1.0.0)
-
-  if (sawDATAQSerial_FOUND)
-
-    include_directories (${CATKIN_DEVEL_PREFIX}/include
-                         ${sawDATAQSerial_INCLUDE_DIR})
-
-    link_directories (${sawDATAQSerial_LIBRARY_DIR})
-
-    add_executable (dataq_serial_json src/dataq_serial_json.cpp)
-    target_link_libraries (dataq_serial_json
-                           ${sawDATAQSerial_LIBRARIES}
-                           ${catkin_LIBRARIES})
-    cisst_target_link_libraries (dataq_serial_json ${REQUIRED_CISST_LIBRARIES})
-
-  else (sawDATAQSerial_FOUND)
-    message ("Information: code in ${CMAKE_CURRENT_SOURCE_DIR} will not be compiled, it requires sawDATAQSerial")
-  endif (sawDATAQSerial_FOUND)
-
-endif (cisst_FOUND_AS_REQUIRED)
+install (TARGETS dataq_serial_json
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
