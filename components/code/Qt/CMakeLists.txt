@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 find_package (cisst 1.5 REQUIRED COMPONENTS
   cisstMultiTaskQt
   cisstParameterTypesQt)

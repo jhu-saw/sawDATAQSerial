@@ -36,9 +36,14 @@ cisst/SAW component to interface via USB (virtual COM port) to DATAQ DAQ (e.g. D
 
 The software expects a JSON format configuration file, tbd.
 
+## License
+
+You may use the SAW-authored code under either the [MIT License](LICENSE) or the
+[CISST Software License Agreement](LICENSE-CISST), at your option.
+`LicenseRef-CISST` in source headers refers to `LICENSE-CISST`.
+
 Links
 =====
- * License: http://github.com/jhu-cisst/cisst/blob/master/license.txt
  * JHU-LCSR software: http://jhu-lcsr.github.io/software/
 
 Dependencies

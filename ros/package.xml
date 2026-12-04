@@ -5,7 +5,8 @@
   <description>sawDATAQSerial ROS package</description>
 
   <maintainer email="anton.deguet@jhu.edu">Anton Deguet</maintainer>
-  <license>cisst</license>
+  <license>MIT</license>
+  <license>LicenseRef-CISST</license>
 
   <buildtool_depend>catkin</buildtool_depend>
 
